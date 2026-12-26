@@ -1,0 +1,11 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "zorio.codexquota",
+  "version": "0.1.2",
+  "title": "Codex Quota",
+  "description": "Show your remaining Codex quota in the left sidebar, with reset times on hover.",
+  "requires": [
+    "pi.coding",
+    "pi.providers"
+  ]
+}

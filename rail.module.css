@@ -1,0 +1,76 @@
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--semantic-dimension-space-gap-x-small);
+  padding-block: calc(var(--semantic-dimension-space-control-padding-block-small) - var(--semantic-dimension-border-width-default));
+  padding-inline: calc(var(--semantic-dimension-space-control-padding-inline-small) - var(--semantic-dimension-border-width-default));
+  border: var(--semantic-dimension-border-width-default) solid transparent;
+  border-radius: var(--semantic-dimension-radius-small);
+  background: var(--semantic-color-background-fill-ghost-neutral);
+  color: var(--semantic-color-text-secondary);
+  font: var(--semantic-typography-ui-secondary);
+  letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .badge:hover {
+    background: var(--semantic-color-background-fill-ghost-neutral-hover);
+  }
+}
+
+.badge:active,
+.badge[data-popup-open] {
+  background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.badge:focus-visible {
+  border-color: var(--semantic-color-focus-ring);
+  outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+  outline-offset: 0;
+}
+
+@media (forced-colors: active) {
+  .badge { border-color: ButtonBorder; }
+  .badge:focus-visible { outline-color: Highlight; }
+}
+
+.detail {
+  display: grid;
+  gap: var(--semantic-dimension-space-gap-x-small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Use an additive rail section; keep the built-in footer and its buttons untouched. */
+:global([data-coding-section="zorio.codexquota.badge"]):empty {
+  display: none;
+}
+
+/* Desktop's scroll area has an inner wrapper; the phone drawer has the nav directly. */
+:global([data-coding-rail-scroll]) > :not(:global([data-coding-rail])):has(> :global([data-coding-rail]) .badge) {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+
+:global([data-coding-rail]):has(.badge) {
+  flex: 1 0 auto;
+  min-block-size: 100%;
+}
+
+:global([data-coding-browse]):has(> :global([data-coding-section="zorio.codexquota.badge"]) > .badge) {
+  flex: 1 0 auto;
+}
+
+:global([data-coding-section="zorio.codexquota.badge"]):has(> .badge) {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  align-items: flex-start;
+  margin-block-start: auto;
+  padding-block: var(--semantic-dimension-space-gap-x-small);
+  background: var(--semantic-color-background-canvas);
+}
