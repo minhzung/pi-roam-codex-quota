@@ -14,35 +14,32 @@ The badge reports the account signed in to the **local Codex CLI**. Pi Roam can 
 
 ## Architecture
 
+The browser shows the badge, the Pi server schedules the checks, and the local Codex CLI talks to OpenAI. **Only percentages and reset times go back to the browser.**
+
 ```mermaid
-flowchart LR
-  subgraph UI["Pi Roam browser"]
-    direction TB
-    Rail["Left sidebar · web.tsx"]
-    Filter{"Pi owner and session uses<br/>OpenAI with ChatGPT sign-in?"}
-    Badge["Quota badge and reset popover<br/>web.tsx · rail.module.css"]
-    Rail --> Filter
-    Filter -->|Yes| Badge
-    Filter -->|No| Hidden["No badge"]
-  end
+flowchart TD
+    accTitle: How Codex Quota updates the Pi Roam sidebar
+    accDescr: The badge appears only for owners using a ChatGPT sign-in. The Pi server asks the local Codex CLI to read quota, then returns only percentages and reset times.
 
-  subgraph Server["Pi Roam server"]
-    direction TB
-    Remote["Owner-only quota state<br/>contract.ts · server.ts"]
-    Client["Local JSON-RPC client<br/>codex.ts"]
-    Parser["Keep the 5-hour and weekly windows;<br/>calculate percent remaining · quota.ts"]
-    Remote -->|Refresh while badge is mounted| Client
-    Parser -->|Percent remaining and reset timestamps| Remote
-  end
-
-  Codex["Local codex app-server<br/>uses the CLI's existing sign-in"]
-  Badge -->|Subscribe| Remote
-  Remote -->|Sanitized quota windows| Badge
-  Client -->|account/rateLimits/read| Codex
-  Codex -->|Rate-limit response| Parser
+    Start(["Open a Pi Roam session"]) --> Check{"Pi owner using an OpenAI<br/>subscription provider?"}
+    Check -->|No| Hidden(["Keep the badge hidden"])
+    Check -->|Yes| Poll["Pi server asks the local Codex CLI<br/>for quota on open, then every 2 minutes"]
+    Poll --> Read["Codex CLI reads quota from OpenAI<br/>using its existing sign-in"]
+    Read --> Filter["Pi server keeps only the 5h and 7d<br/>percentages and reset times"]
+    Filter --> Badge(["Sidebar shows quota remaining<br/>Hover or click for reset times"])
 ```
 
-The server polls every two minutes while the badge is mounted, with a check around the next reset. The browser formats the timestamps as countdowns. Codex handles authentication; the plugin does not read credential files, log raw CLI output, or send a model prompt.
+| Part | Files | Role |
+| --- | --- | --- |
+| Sidebar | [`web.tsx`](web.tsx), [`rail.module.css`](rail.module.css) | Shows the badge and formats reset countdowns. |
+| Pi server | [`contract.ts`](contract.ts), [`server.ts`](server.ts) | Restricts quota reads to owners and schedules refreshes. |
+| Codex adapter | [`codex.ts`](codex.ts), [`quota.ts`](quota.ts) | Calls the local App Server and filters its response. |
+
+## Network and quota checks
+
+A mounted badge normally triggers **one quota check every two minutes** (about **0.5 checks per minute**), plus an initial check and an earlier check around a quota reset. Hover and click use the last reading and do not trigger a new check. The polling loop stops when Pi Roam releases the badge’s subscription.
+
+The plugin makes one local [`account/rateLimits/read`](https://developers.openai.com/codex/app-server/#6-rate-limits-chatgpt) call per check. This is a documented, read-only Codex App Server method, not a model request. Any network traffic is handled by the Codex CLI, so the polling interval is **not** an exact count of HTTP requests to OpenAI. OpenAI’s App Server docs do not list a per-minute limit for this method. The plugin does not read credential files, log raw CLI output, or send a model prompt.
 
 ## Develop
 
